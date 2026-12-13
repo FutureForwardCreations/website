@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <script>
+    (() => {
+      function consume() {
+        const token = location.hash.slice(1);
+        // Replace this entry before rendering, even for an invalid fragment.
+        history.replaceState(null, '', location.pathname);
+        return /^[a-f0-9]{64}$/.test(token) ? token : '';
+      }
+      function render(token) {
+        const open = document.getElementById('open');
+        if (token) open.href = 'timetreasure://invite#' + token;
+        else open.removeAttribute('href');
+        document.getElementById('invalid').hidden = !!token;
+        document.getElementById('valid').hidden = !token;
+      }
+      const initial = consume();
+      document.addEventListener('DOMContentLoaded', () => {
+        render(initial);
+        window.addEventListener('hashchange', () => render(consume()));
+      }, { once: true });
+    })();
+  </script>
+  <title>TimeTreasure</title>
+  <style>
+    body { margin: 0; background: #e8eff0; color: #12384b; font: 1.125rem/1.6 system-ui, sans-serif; }
+    main { max-width: 26rem; margin: 12vh auto; padding: 1.5rem; text-align: center; overflow-wrap: anywhere; }
+    h1 { font-size: 1.65rem; }
+    a { display: block; background: #12384b; color: white; padding: 1rem; border-radius: 1.75rem; text-decoration: none; font-weight: bold; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>TimeTreasure</h1>
+    <div id="invalid">
+      <p>Open the full link in your invitation.</p>
+      <p lang="ar" dir="rtl">يُرجى فتح الرابط الكامل في الدعوة.</p>
+    </div>
+    <div id="valid" hidden>
+      <a id="open">Open TimeTreasure<br><span lang="ar" dir="rtl">فتح تطبيق TimeTreasure</span></a>
+      <p>If the app doesn’t open, install TimeTreasure on your phone and open this invitation again.</p>
+      <p lang="ar" dir="rtl">إذا لم يفتح التطبيق، يُرجى تثبيت TimeTreasure على الهاتف ثم فتح الدعوة مجددًا.</p>
+    </div>
+  </main>
+</body>
+</html>
